@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DirectGaz – Accès</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;background:#071F3D;color:#0E1B2C;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:36px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.logo{width:56px;height:56px;border-radius:16px;background:#E8590C;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px}
+h1{margin:0;font-family:'Space Grotesk',sans-serif;font-size:26px}
+p{margin:0;color:#5A6B82;font-size:15px;line-height:1.45}
+label{font-size:14px;font-weight:600}
+input{height:56px;border-radius:14px;border:1.5px solid #D5DDE8;padding:0 16px;font:inherit;font-size:18px;letter-spacing:.12em;text-transform:uppercase;width:100%}
+input:focus{outline:none;border-color:#E8590C}
+button{height:56px;border:0;border-radius:16px;background:#E8590C;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.err{color:#B42318;font-size:14px;font-weight:600;min-height:20px}
+</style>
+</head>
+<body>
+<form class="box" id="f">
+  <div class="logo">DG</div>
+  <h1>Accès réservé</h1>
+  <p>Entrez le code d'accès qui vous a été communiqué pour découvrir les maquettes DirectGaz.</p>
+  <label for="code">Code d'accès</label>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus>
+  <div class="err" id="err" role="alert"></div>
+  <button id="go" type="submit">Accéder</button>
+</form>
+<script src="gate.js"></script>
+<script>
+var CFG = {"salt": "VQ2aAs0VE+gLxn860M8z0g==", "check": {"iv": "6fZUSV4Wc2HOyElZ", "ct": "pUz2YW9hJBlc6GGqy8FMr6jw"}};
+document.getElementById('f').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var btn = document.getElementById('go'), err = document.getElementById('err');
+  btn.disabled = true; btn.textContent = 'Vérification…'; err.textContent = '';
+  var ok = await DGGate.login(document.getElementById('code').value, CFG);
+  if (ok) {
+    var next = new URLSearchParams(location.search).get('next') || 'accueil.html';
+    if (!/^[A-Za-z0-9_]+\.html$/.test(next)) next = 'accueil.html';
+    location.href = next;
+  } else {
+    err.textContent = 'Code incorrect. Vérifiez et réessayez.';
+    btn.disabled = false; btn.textContent = 'Accéder';
+  }
+});
+</script>
+</body>
+</html>
